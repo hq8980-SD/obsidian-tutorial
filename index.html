@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Obsidian 新手完全指南</title>
+<style>
+  :root {
+    --obsidian-purple: #7C5CFC;
+    --obsidian-purple-light: #EDE9FE;
+    --obsidian-purple-dark: #4B2DB3;
+    --bg: #F8F7FF;
+    --bg-card: #FFFFFF;
+    --text: #2C2C2A;
+    --text-secondary: #5F5E5A;
+    --text-muted: #888780;
+    --border: #D3D1C7;
+    --green: #639922;
+    --green-bg: #EAF3DE;
+    --amber: #BA7517;
+    --amber-bg: #FAEEDA;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .top-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0 24px;
+  }
+  .top-nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; height: 52px; gap: 6px;
+    overflow-x: auto;
+  }
+  .top-nav a {
+    text-decoration: none; color: var(--text-secondary);
+    font-size: 13px; padding: 6px 12px; border-radius: 6px;
+    white-space: nowrap; transition: background 0.15s, color 0.15s;
+  }
+  .top-nav a:hover { background: var(--obsidian-purple-light); color: var(--obsidian-purple-dark); }
+  .hero {
+    background: linear-gradient(135deg, #7C5CFC 0%, #A78BFA 50%, #C4B5FD 100%);
+    color: #fff; padding: 64px 24px 56px; text-align: center;
+  }
+  .hero-badge {
+    display: inline-block; background: rgba(255,255,255,0.2);
+    border: 0.5px solid rgba(255,255,255,0.35); border-radius: 20px;
+    padding: 4px 16px; font-size: 12px; margin-bottom: 20px;
+  }
+  .hero h1 { font-size: 36px; font-weight: 700; margin-bottom: 12px; letter-spacing: -0.5px; }
+  .hero p { font-size: 16px; opacity: 0.92; max-width: 560px; margin: 0 auto 28px; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    text-decoration: none; transition: transform 0.1s, box-shadow 0.15s;
+    cursor: pointer; border: none;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: #fff; color: var(--obsidian-purple-dark); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .btn-secondary { background: rgba(255,255,255,0.18); color: #fff; border: 0.5px solid rgba(255,255,255,0.4); }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 56px 0; }
+  .section-header { text-align: center; margin-bottom: 40px; }
+  .section-header .tag {
+    display: inline-block; font-size: 12px; color: var(--obsidian-purple);
+    background: var(--obsidian-purple-light); border-radius: 4px;
+    padding: 2px 10px; margin-bottom: 10px; font-weight: 500;
+  }
+  .section-header h2 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+  .section-header p { color: var(--text-secondary); font-size: 15px; max-width: 540px; margin: 0 auto; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--bg-card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 24px; transition: box-shadow 0.2s, transform 0.15s;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(124,92,252,0.1); transform: translateY(-2px); }
+  .card-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; margin-bottom: 14px;
+  }
+  .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .plugin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .plugin-card {
+    background: var(--bg-card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 20px; display: flex; gap: 14px;
+  }
+  .plugin-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .plugin-body h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .plugin-meta { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .plugin-body p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px; }
+  .plugin-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag-pill { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .tag-essential { background: var(--green-bg); color: var(--green); }
+  .tag-recommended { background: var(--blue-bg); color: var(--blue); }
+  .tag-optional { background: var(--amber-bg); color: var(--amber); }
+  .install-steps {
+    background: var(--bg-card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 28px; margin-top: 20px;
+  }
+  .install-steps ol { padding-left: 20px; }
+  .install-steps li { margin-bottom: 10px; font-size: 14px; line-height: 1.6; }
+  .install-steps li strong { color: var(--obsidian-purple-dark); }
+  .kbd {
+    display: inline-block; background: #F1EFE8; border: 0.5px solid var(--border);
+    border-radius: 4px; padding: 1px 7px;
+    font-family: "SF Mono", "Fira Code", monospace; font-size: 12px;
+  }
+  .tip-box {
+    border-radius: var(--radius-sm); padding: 14px 18px; margin: 16px 0;
+    font-size: 14px; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .tip-green { background: var(--green-bg); border: 0.5px solid #97C459; }
+  .tip-blue { background: var(--blue-bg); border: 0.5px solid #85B7EB; }
+  .tip-amber { background: var(--amber-bg); border: 0.5px solid #EF9F27; }
+  .tip-red { background: var(--red-bg); border: 0.5px solid #F09595; }
+  .md-table {
+    width: 100%; border-collapse: collapse; font-size: 14px;
+    background: var(--bg-card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .md-table th {
+    background: var(--obsidian-purple-light); color: var(--obsidian-purple-dark);
+    padding: 10px 16px; text-align: left; font-weight: 600; font-size: 13px;
+  }
+  .md-table td { padding: 10px 16px; border-top: 0.5px solid var(--border); vertical-align: top; }
+  .md-table td:first-child {
+    font-family: "SF Mono", "Fira Code", monospace; background: #FAFAFA;
+    white-space: nowrap; color: var(--obsidian-purple-dark); font-size: 13px;
+  }
+  .layout {
+    display: grid; grid-template-columns: 220px 1fr;
+    gap: 32px; max-width: 1100px; margin: 0 auto; padding: 0 24px;
+  }
+  .sidebar {
+    position: sticky; top: 68px; height: fit-content; padding: 16px 0;
+  }
+  .sidebar h4 {
+    font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 8px; padding: 0 12px;
+  }
+  .sidebar a {
+    display: block; padding: 5px 12px; text-decoration: none;
+    color: var(--text-secondary); font-size: 13px; border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .sidebar a:hover, .sidebar a.active { background: var(--obsidian-purple-light); color: var(--obsidian-purple-dark); }
+  .anchor-offset { scroll-margin-top: 68px; }
+  .footer {
+    text-align: center; padding: 40px 24px; color: var(--text-muted);
+    font-size: 13px; border-top: 0.5px solid var(--border); margin-top: 40px;
+  }
+  .feature-block {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; margin-bottom: 36px;
+  }
+  .feature-block:nth-child(even) { direction: rtl; }
+  .feature-block:nth-child(even) > * { direction: ltr; }
+  .feature-text h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .feature-text p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+  .feature-visual {
+    background: var(--bg-card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    font-family: "SF Mono", "Fira Code", monospace; font-size: 13px;
+    line-height: 1.7; color: var(--obsidian-purple-dark); min-height: 100px;
+  }
+  .step-list { counter-reset: step; list-style: none; }
+  .step-list li { counter-increment: step; position: relative; padding-left: 52px; margin-bottom: 24px; }
+  .step-list li::before {
+    content: counter(step); position: absolute; left: 0; top: 0;
+    width: 36px; height: 36px; background: var(--obsidian-purple);
+    color: #fff; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
+  }
+  .step-list li h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .step-list li p { font-size: 13px; color: var(--text-secondary); }
+  .plugin-badge {
+    display: inline-block; font-size: 10px; padding: 1px 6px;
+    border-radius: 3px; font-weight: 600; vertical-align: middle; margin-left: 6px;
+  }
+  .badge-hot { background: #FCEBEB; color: #A32D2D; }
+  .badge-new { background: var(--obsidian-purple-light); color: var(--obsidian-purple); }
+  .workflow-step {
+    display: flex; gap: 16px; margin-bottom: 20px; align-items: flex-start;
+  }
+  .workflow-num {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--obsidian-purple-light);
+    color: var(--obsidian-purple); display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .faq-item { margin-bottom: 16px; }
+  .faq-q {
+    font-weight: 600; font-size: 15px; color: var(--obsidian-purple-dark);
+    margin-bottom: 6px; cursor: pointer;
+  }
+  .faq-a { font-size: 14px; color: var(--text-secondary); line-height: 1.6; padding-left: 4px; }
+  .resource-card {
+    background: var(--bg-card); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 20px; display: flex; gap: 14px; align-items: flex-start;
+  }
+  .resource-icon {
+    width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+  .resource-body h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .resource-body p { font-size: 13px; color: var(--text-secondary); }
+  .resource-body a { color: var(--obsidian-purple); text-decoration: none; font-size: 13px; }
+  .resource-body a:hover { text-decoration: underline; }
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 26px; }
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .feature-block { grid-template-columns: 1fr; }
+    .feature-block:nth-child(even) { direction: ltr; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .plugin-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top Nav -->
+<nav class="top-nav">
+  <div class="top-nav-inner">
+    <strong style="font-size:16px;color:var(--obsidian-purple);margin-right:12px;font-weight:700;">O</strong>
+    <a href="#intro">简介</a>
+    <a href="#install">安装</a>
+    <a href="#basics">基础</a>
+    <a href="#markdown">语法</a>
+    <a href="#features">功能</a>
+    <a href="#plugins">插件</a>
+    <a href="#workflow">工作流</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">Obsidian 新手完全指南 · 2025 版</div>
+  <h1>Obsidian 新手完全指南</h1>
+  <p>从零开始，掌握这款强大的知识管理工具。涵盖安装、基础操作、必备插件和实用工作流。</p>
+  <div class="hero-actions">
+    <a href="#install" class="btn btn-primary">开始安装</a>
+    <a href="#plugins" class="btn btn-secondary">查看插件推荐</a>
+  </div>
+</section>
+
+<!-- Main Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <h4>教程导航</h4>
+    <a href="#intro">什么是 Obsidian</a>
+    <a href="#why">为什么选择</a>
+    <a href="#install">下载与安装</a>
+    <a href="#vault">创建 Vault</a>
+    <a href="#interface">界面导览</a>
+    <a href="#markdown">Markdown 语法</a>
+    <a href="#links">内部链接</a>
+    <a href="#tags">标签系统</a>
+    <a href="#graph">图谱视图</a>
+    <a href="#daily">每日笔记</a>
+    <a href="#plugins">插件安装</a>
+    <a href="#plugin-list">插件推荐</a>
+    <a href="#workflow">工作流</a>
+    <a href="#faq">常见问题</a>
+    <a href="#resources">资源链接</a>
+  </aside>
+
+  <!-- Content -->
+  <main style="padding:32px 0;">
+
+    <!-- Section: Intro -->
+    <section id="intro" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">基础入门</div>
+        <h2>什么是 Obsidian？</h2>
+        <p>Obsidian 是一款基于本地 Markdown 文件的知识库工具，帮助你以网络化的方式组织思想和知识。</p>
+      </div>
+      <div class="cards-grid" style="margin-bottom:32px;">
+        <div class="card">
+          <div class="card-icon" style="background:var(--obsidian-purple-light);color:var(--obsidian-purple);">📁</div>
+          <h3>本地优先</h3>
+          <p>所有笔记以纯文本 Markdown 文件保存在本地，数据完全属于你，不依赖任何云服务。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--green-bg);color:var(--green);">🔗</div>
+          <h3>双向链接</h3>
+          <p>像维基百科一样连接笔记，构建知识网络，发现意想不到的联系。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--blue-bg);color:var(--blue);">🧩</div>
+          <h3>高度可扩展</h3>
+          <p>丰富的插件生态和自定义主题，打造最适合自己的知识管理工作流。</p>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--amber-bg);color:var(--amber);">⚡</div>
+          <h3>快速高效</h3>
+          <p>支持即时搜索、快速切换，让记录思想零阻力，体验流畅。</p>
+        </div>
+      </div>
+
+      <div id="why" class="anchor-offset" style="margin-top:8px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;">为什么选择 Obsidian？</h3>
+        <div class="cards-grid">
+          <div class="card" style="border-color:var(--obsidian-purple);border-width:1px;">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;color:var(--obsidian-purple);">✅ 数据永存</h4>
+            <p>纯文本 Markdown，即使 Obsidian 停止开发，你的笔记依然可用任何文本编辑器打开。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">✅ 完全免费</h4>
+            <p>基础功能完全免费，付费版仅含同步和发布服务，不影响核心使用。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">✅ 社区活跃</h4>
+            <p>庞大的中文社区，大量教程、主题和插件，遇到问题总能找到答案。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">✅ 网状思维</h4>
+            <p>不同于文件夹树状结构，Obsidian 鼓励网状连接，更贴近大脑思考方式。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Install -->
+    <section id="install" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">安装指南</div>
+        <h2>下载与安装</h2>
+        <p>支持 Windows、macOS、Linux 桌面端，以及 iOS 和 Android 移动端。</p>
+      </div>
+
+      <div class="cards-grid" style="margin-bottom:28px;">
+        <div class="card">
+          <div class="card-icon" style="background:var(--blue-bg);color:var(--blue);">🪟</div>
+          <h3>Windows</h3>
+          <p>访问官网下载 .exe 安装包，双击运行安装向导，一路"下一步"完成安装。</p>
+          <div style="margin-top:10px;"><span class="tag-pill tag-essential">推荐</span> <span style="font-size:12px;color:var(--text-muted);">.exe 安装包</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--obsidian-purple-light);color:var(--obsidian-purple);">🍎</div>
+          <h3>macOS</h3>
+          <p>下载 .dmg 文件，打开后将 Obsidian 拖入"应用程序"文件夹即可。</p>
+          <div style="margin-top:10px;"><span class="tag-pill tag-essential">推荐</span> <span style="font-size:12px;color:var(--text-muted);">.dmg 镜像</span></div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:var(--green-bg);color:var(--green);">🐧</div>
+          <h3>Linux</h3>
+          <p>支持 AppImage、Snap 和 Flatpak 三种格式，选择你喜欢的包管理器安装。</p>
+          <div style="margin-top:10px;"><span class="tag-pill tag-recommended">命令行</span> <span style="font-size:12px;color:var(--text-muted);">snap / flatpak</span></div>
+        </div>
+      </div>
+
+      <div class="tip-box tip-blue">
+        <span class="tip-icon">💡</span>
+        <div><strong>官方下载地址：</strong>访问 <a href="https://obsidian.md" target="_blank" style="color:var(--blue);font-weight:500;">https://obsidian.md</a> 点击"Download"按钮，选择对应平台下载。切勿从第三方网站下载。</div>
+      </div>
+
+      <!-- Create Vault -->
+      <div id="vault" class="anchor-offset" style="margin-top:40px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;">创建第一个 Vault</h3>
+        <ul class="step-list" style="list-style:none;">
+          <li>
+            <h4>打开 Obsidian</h4>
+            <p>首次启动会看到"创建新 vault"或"打开现有 vault"的选项。</p>
+          </li>
+          <li>
+            <h4>选择"创建新 vault"</h4>
+            <p>输入名字，比如"我的知识库"，然后选择存储位置（建议选 <span class="kbd">Documents/Obsidian</span>）。</p>
+          </li>
+          <li>
+            <h4>点击"创建"</h4>
+            <p>Obsidian 会在该位置创建文件夹，内含 <span class="kbd">.obsidian</span> 隐藏配置文件夹。</p>
+          </li>
+          <li>
+            <h4>开始写作！</h4>
+            <p>你会看到空白编辑界面，直接输入即可。按 <span class="kbd">Ctrl/Cmd + E</span> 切换编辑/预览模式。</p>
+          </li>
+        </ul>
+        <div class="tip-box tip-green" style="margin-top:16px;">
+          <span class="tip-icon">✅</span>
+          <div><strong>Vault 是什么？</strong>Vault = 一个文件夹 = 一个知识库。你可以创建多个 Vault 隔离不同项目（如工作、学习、个人）。所有笔记都以 .md 文件存在这个文件夹里。</div>
+        </div>
+      </div>
+
+      <!-- Interface -->
+      <div id="interface" class="anchor-offset" style="margin-top:40px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;">界面导览</h3>
+        <div class="cards-grid">
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">📝 编辑区</h4>
+            <p>中央是编辑器，左侧源码模式，右侧预览模式。按 <span class="kbd">Ctrl/Cmd+E</span> 切换。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">📂 文件管理器</h4>
+            <p>左侧边栏显示所有笔记文件和文件夹，点击切换笔记，拖拽组织文件结构。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">🔍 快速切换器</h4>
+            <p>按 <span class="kbd">Ctrl/Cmd+O</span> 打开，输入文件名即可跳转，是最常用的快捷键。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">⚙️ 设置</h4>
+            <p>点击左下角齿轮图标打开设置，所有配置、插件、主题都在这里管理。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Markdown -->
+    <section id="markdown" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">语法速查</div>
+        <h2>Markdown 语法速查</h2>
+        <p>Obsidian 使用 Markdown 格式存储笔记，掌握以下语法即可应付 90% 场景。</p>
+      </div>
+      <table class="md-table">
+        <thead>
+          <tr><th>功能</th><th>语法</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>标题</td><td># H1<br>## H2<br>### H3</td><td>支持 6 级标题，# 数量代表级别</td></tr>
+          <tr><td>加粗</td><td>**文字**</td><td>文字显示为粗体</td></tr>
+          <tr><td>斜体</td><td>*文字*</td><td>文字显示为斜体</td></tr>
+          <tr><td>删除线</td><td>~~文字~~</td><td>文字中间显示删除线</td></tr>
+          <tr><td>高亮</td><td>==文字==</td><td>需开启设置→编辑器→高亮</td></tr>
+          <tr><td>无序列表</td><td>- 项目</td><td>支持缩进嵌套，Tab 键增加层级</td></tr>
+          <tr><td>有序列表</td><td>1. 第一项<br>2. 第二项</td><td>数字自动递增</td></tr>
+          <tr><td>任务列表</td><td>- [ ] 未完成<br>- [x] 已完成</td><td>点击复选框切换状态</td></tr>
+          <tr><td>引用</td><td>&gt; 引用内容</td><td>用于引用内容或突出提示</td></tr>
+          <tr><td>代码</td><td>`行内代码`<br>```js<br>代码块<br>```</td><td>支持语法高亮</td></tr>
+          <tr><td>链接</td><td>[文字](URL)</td><td>外部链接用 https:// 开头</td></tr>
+          <tr><td>图片</td><td>![描述](路径)</td><td>支持拖拽图片直接插入</td></tr>
+          <tr><td>内部链接</td><td>[[笔记名]]</td><td>Obsidian 核心功能，连接笔记</td></tr>
+          <tr><td>标签</td><td>#标签名</td><td>支持嵌套 #项目/进行中</td></tr>
+          <tr><td>分隔线</td><td>---</td><td>三个连字符，独立一行</td></tr>
+          <tr><td>表格</td><td>| 列1 | 列2 |<br>| --- | --- |<br>| 内容 | 内容 |</td><td>推荐安装 Advanced Tables 插件</td></tr>
+        </tbody>
+      </table>
+      <div class="tip-box tip-amber" style="margin-top:20px;">
+        <span class="tip-icon">⚡</span>
+        <div><strong>高效技巧：</strong>输入 <span class="kbd">#</span> + 空格 快速创建标题；<span class="kbd">-</span> + 空格 快速创建列表；<span class="kbd">[[</span> 触发内部链接自动补全。Obsidian 会自动识别并格式化！</div>
+      </div>
+    </section>
+
+    <!-- Section: Features -->
+    <section id="features" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">核心功能</div>
+        <h2>核心功能详解</h2>
+        <p>掌握这些功能，才能真正发挥 Obsidian 的威力。</p>
+      </div>
+
+      <!-- Internal Links -->
+      <div id="links" class="anchor-offset" style="margin-bottom:40px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:12px;">🔗 内部链接（Internal Links）</h3>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">内部链接是 Obsidian 最核心的功能，让你在不同笔记之间建立连接。</p>
+        <div class="feature-block">
+          <div class="feature-text">
+            <h4>创建链接</h4>
+            <p>在编辑时使用 <span class="kbd">[[</span> 触发自动补全，选择要链接的笔记。用 <span class="kbd">[[笔记名|显示文字]]</span> 自定义显示文字。</p>
+          </div>
+          <div class="feature-visual">
+            <div style="color:var(--text-muted);margin-bottom:8px;">// 输入语法</div>
+            [[项目计划]]<br>
+            [[2025-06-19 Daily]]<br>
+            [[Python入门|Python 学习笔记]]
+          </div>
+        </div>
+        <div class="feature-block">
+          <div class="feature-text">
+            <h4>反向链接（Backlinks）</h4>
+            <p>打开任意笔记，右侧边栏显示"反向链接"面板，列出所有链接到当前笔记的其他笔记，帮助追溯知识关联。</p>
+          </div>
+          <div class="feature-visual">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">// 反向链接面板</div>
+            <div style="background:#F8F7FF;padding:8px 12px;border-radius:6px;font-size:12px;">
+              链接到此笔记 (3)<br>
+              · [[每日笔记/2025-06-19]]<br>
+              · [[项目/Website]]<br>
+              · [[想法/知识管理]]
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div id="tags" class="anchor-offset" style="margin-bottom:40px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:12px;">🏷️ 标签系统（Tags）</h3>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">标签是对笔记进行分类的另一种方式，适合跨文件维度的主题聚合。</p>
+        <div class="cards-grid">
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">创建标签</h4>
+            <p>在笔记任意位置输入 <span class="kbd">#标签名</span> 即可创建。支持嵌套：<span class="kbd">#项目/进行中</span></p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">查看标签</h4>
+            <p>点击侧边栏标签图标（或按 <span class="kbd">Ctrl/Cmd+Shift+T</span>）打开标签面板，查看所有标签及使用频率。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">标签 vs 链接</h4>
+            <p>标签用于分类（#概念、#待办），链接用于建立知识关联（[[相关概念]]）。两者配合使用效果最佳。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graph -->
+      <div id="graph" class="anchor-offset" style="margin-bottom:40px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:12px;">🕸️ 图谱视图（Graph View）</h3>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">图谱视图将知识库以网络图可视化，每个笔记是一个节点，链接是边。</p>
+        <div class="cards-grid">
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">打开方式</h4>
+            <p>左侧边栏点击"图谱视图"图标，或通过命令面板（<span class="kbd">Ctrl/Cmd+P</span>）搜索"Graph"。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">筛选显示</h4>
+            <p>可以按标签、文件夹筛选显示的笔记，也可以只显示当前笔记的关联节点（局部图谱）。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">发现灵感</h4>
+            <p>图谱中孤立的节点（没有链接的笔记）提示你需要为它们建立连接，帮助发现知识盲点。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Notes -->
+      <div id="daily" class="anchor-offset" style="margin-bottom:20px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:12px;">📅 每日笔记（Daily Notes）</h3>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">每日笔记是 Obsidian 最受欢迎的工作流之一，帮助你建立每天记录的习惯。</p>
+        <div class="install-steps">
+          <ol>
+            <li><strong>开启功能</strong> — 设置 → 核心插件 → 开启"每日笔记"。</li>
+            <li><strong>配置位置</strong> — 指定存放文件夹（如 <span class="kbd">Daily Notes/</span>）。</li>
+            <li><strong>设置文件名格式</strong> — 推荐 <span class="kbd">YYYY-MM-DD</span>，如 <span class="kbd">2025-06-19</span>。</li>
+            <li><strong>使用模板（可选）</strong> — 指定模板文件，每次创建时自动填充固定结构。</li>
+            <li><strong>快速打开</strong> — 按 <span class="kbd">Ctrl/Cmd+D</span> 快速跳转到今天的每日笔记。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Plugins -->
+    <section id="plugins" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">插件系统</div>
+        <h2>插件安装与管理</h2>
+        <p>Obsidian 的插件系统是其最强大的特性之一。插件分为"核心插件"和"社区插件"。</p>
+      </div>
+
+      <!-- How to install -->
+      <div style="margin-bottom:36px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;">📦 如何安装社区插件</h3>
+        <div class="install-steps">
+          <ol>
+            <li><strong>打开设置</strong> — 点击左下角齿轮图标，或按 <span class="kbd">Ctrl/Cmd+,</span>。</li>
+            <li><strong>进入第三方插件</strong> — 在设置面板左侧找到"第三方插件"（Community plugins）。</li>
+            <li><strong>关闭安全模式</strong> — 首次安装需关闭"安全模式"开关（点击确认即可）。</li>
+            <li><strong>浏览社区插件</strong> — 点击"浏览"按钮，打开插件市场，可搜索或按分类浏览。</li>
+            <li><strong>安装并启用</strong> — 找到插件后点击"安装"，安装完成后点击开关"启用"。</li>
+          </ol>
+        </div>
+        <div class="tip-box tip-red" style="margin-top:16px;">
+          <span class="tip-icon">⚠️</span>
+          <div><strong>安全提示：</strong>社区插件由第三方开发者提供，安装前请查看评分、下载量和最近更新时间。只安装来自可信开发者的热门插件。</div>
+        </div>
+      </div>
+
+      <!-- Core plugins -->
+      <div style="margin-bottom:36px;">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;">⚙️ 核心插件（内置，无需安装）</h3>
+        <p style="color:var(--text-secondary);margin-bottom:16px;">以下核心插件默认内置，在"设置 → 核心插件"中开启即可使用：</p>
+        <div class="cards-grid">
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">📅 每日笔记</h4><p style="font-size:12px;">快速创建当日笔记，建立每日记录习惯。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">📋 模板</h4><p style="font-size:12px;">创建可重用的笔记模板，提高记录效率。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">🔗 反向链接</h4><p style="font-size:12px;">显示所有链接到当前笔记的其他笔记。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">🕸️ 图谱视图</h4><p style="font-size:12px;">可视化笔记之间的链接关系网络。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">🔍 搜索</h4><p style="font-size:12px;">全局搜索笔记内容，支持正则表达式。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">📝 大纲</h4><p style="font-size:12px;">显示当前笔记的标题大纲，快速跳转章节。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">📌 书签</h4><p style="font-size:12px;">收藏常用笔记和位置，快速访问。</p></div>
+          <div class="card"><h4 style="font-size:14px;font-weight:600;margin-bottom:4px;">📊 幻灯片</h4><p style="font-size:12px;">将笔记以幻灯片形式演示，用 --- 分隔幻灯片。</p></div>
+        </div>
+      </div>
+
+      <!-- Plugin Recommendations -->
+      <div id="plugin-list" class="anchor-offset">
+        <h3 style="font-size:18px;font-weight:600;margin-bottom:20px;">🌟 社区插件推荐</h3>
+
+        <h4 style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--green);">必备插件 <span class="tag-pill tag-essential" style="vertical-align:middle;">安装率 90%+</span></h4>
+        <div class="plugin-grid" style="margin-bottom:28px;">
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:var(--obsidian-purple-light);color:var(--obsidian-purple);">📊</div>
+            <div class="plugin-body">
+              <h4>Advanced Tables <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by Tony Grosinger · 500万+ 下载</div>
+              <p>像 Excel 一样编辑 Markdown 表格，支持自动对齐、Tab 键切换单元格。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-essential">必备</span><span class="tag-pill tag-recommended">表格</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:var(--green-bg);color:var(--green);">📅</div>
+            <div class="plugin-body">
+              <h4>Calendar <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by liamcain · 300万+ 下载</div>
+              <p>侧边栏显示日历，点击日期快速跳转每日笔记，每日笔记工作流的最佳搭档。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-essential">必备</span><span class="tag-pill tag-recommended">日历</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:var(--blue-bg);color:var(--blue);">🔁</div>
+            <div class="plugin-body">
+              <h4>Templater <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by SilentVoid13 · 200万+ 下载</div>
+              <p>比内置模板更强大，支持 JavaScript 动态生成内容，如自动插入时间、动态文件名等。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-essential">必备</span><span class="tag-pill tag-recommended">模板</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:var(--amber-bg);color:var(--amber);">📈</div>
+            <div class="plugin-body">
+              <h4>Dataview <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by Michael Brenan · 200万+ 下载</div>
+              <p>将 Obsidian 变成数据库，用类 SQL 语法查询和展示笔记内容，适合读书清单、项目跟踪。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-essential">必备</span><span class="tag-pill tag-recommended">数据库</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--blue);">推荐插件 <span class="tag-pill tag-recommended" style="vertical-align:middle;">按需安装</span></h4>
+        <div class="plugin-grid" style="margin-bottom:28px;">
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#EDE9FE;color:#7C5CFC;">🎨</div>
+            <div class="plugin-body">
+              <h4>Style Settings</h4>
+              <div class="plugin-meta">by mgmeyers · 100万+ 下载</div>
+              <p>为支持自定义的主题提供设置面板，无需写 CSS 就能调整主题颜色、字体等外观。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-recommended">外观</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#FCEBEB;color:#A32D2D;">✏️</div>
+            <div class="plugin-body">
+              <h4>Excalidraw <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by Zsolt Viczian · 100万+ 下载</div>
+              <p>在 Obsidian 中直接绘制流程图、思维导图和草图，绘图可嵌入笔记，支持手绘风格。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-recommended">绘图</span><span class="tag-pill tag-optional">白板</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#EAF3DE;color:#639922;">🔍</div>
+            <div class="plugin-body">
+              <h4>Omnisearch <span class="plugin-badge badge-new">精选</span></h4>
+              <div class="plugin-meta">by Virgile Deville · 50万+ 下载</div>
+              <p>比内置搜索更强大，支持全文模糊搜索、PDF 内容搜索，结果按相关度排序。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-recommended">搜索</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#FAEEDA;color:#BA7517;">📋</div>
+            <div class="plugin-body">
+              <h4>Kanban <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by mgmeyers · 80万+ 下载</div>
+              <p>在 Obsidian 中创建看板视图，以卡片形式管理任务和项目进度，类似 Trello。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-recommended">看板</span><span class="tag-pill tag-optional">项目管理</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#FBEAF0;color:#993556;">✅</div>
+            <div class="plugin-body">
+              <h4>Tasks <span class="plugin-badge badge-hot">热门</span></h4>
+              <div class="plugin-meta">by Martin Schenck · 50万+ 下载</div>
+              <p>增强任务管理，支持截止日期、重复任务、任务查询，可在多笔记间汇总所有待办。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-recommended">任务</span><span class="tag-pill tag-optional">GTD</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#E6F1FB;color:#185FA5;">🌤️</div>
+            <div class="plugin-body">
+              <h4>Weather Generator</h4>
+              <div class="plugin-meta">社区插件 · 10万+ 下载</div>
+              <p>在每日笔记中自动插入当前天气信息，配合每日笔记工作流使用。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-recommended">每日笔记</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="font-size:15px;font-weight:600;margin-bottom:12px;color:var(--amber);">进阶插件 <span class="tag-pill tag-optional" style="vertical-align:middle;">高阶用户</span></h4>
+        <div class="plugin-grid">
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#EDE9FE;color:#7C5CFC;">⚡</div>
+            <div class="plugin-body">
+              <h4>QuickAdd <span class="plugin-badge badge-new">精选</span></h4>
+              <div class="plugin-meta">by Christian B. B. Houmann · 30万+ 下载</div>
+              <p>快速捕获想法和创建笔记的利器，可自定义捕获模板和宏，适合 Inbox 工作流。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-optional">效率</span><span class="tag-pill tag-recommended">捕获</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#EAF3DE;color:#639922;">🔀</div>
+            <div class="plugin-body">
+              <h4>Git</h4>
+              <div class="plugin-meta">by denolehov · 30万+ 下载</div>
+              <p>自动将 Vault 备份到 Git 仓库，支持自动提交和推送到 GitHub，实现版本控制。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-optional">同步</span><span class="tag-pill tag-optional">版本控制</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#FAEEDA;color:#BA7517;">🌐</div>
+            <div class="plugin-body">
+              <h4>Web Clipper</h4>
+              <div class="plugin-meta">by obsidian-community · 20万+ 下载</div>
+              <p>从网页剪藏内容到 Obsidian，支持选区剪藏、全文剪藏和截图，配合模板使用效果更佳。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-optional">剪藏</span><span class="tag-pill tag-recommended">网页</span></div>
+            </div>
+          </div>
+          <div class="plugin-card">
+            <div class="plugin-icon" style="background:#E6F1FB;color:#185FA5;">📑</div>
+            <div class="plugin-body">
+              <h4>Citations</h4>
+              <div class="plugin-meta">by Jon Gauthier · 15万+ 下载</div>
+              <p>管理学术引用和参考文献，配合 Zotero 使用，适合学术研究者。</p>
+              <div class="plugin-tags"><span class="tag-pill tag-optional">学术</span><span class="tag-pill tag-optional">引用</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Workflow -->
+    <section id="workflow" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">实战工作流</div>
+        <h2>实用工作流示例</h2>
+        <p>以下是新手可以直接上手的三种经典 Obsidian 工作流。</p>
+      </div>
+
+      <!-- Workflow 1 -->
+      <div style="margin-bottom:40px;">
+        <h3 style="font-size:17px;font-weight:600;margin-bottom:16px;color:var(--obsidian-purple);">工作流一：每日笔记 + PARA 组织法</h3>
+        <p style="color:var(--text-secondary);margin-bottom:16px;font-size:14px;">适合：日常记录、知识管理、个人项目</p>
+        <div class="cards-grid">
+          <div class="card">
+            <div class="workflow-step" style="margin-bottom:0;">
+              <div class="workflow-num">1</div>
+              <div>
+                <strong style="font-size:14px;">创建 PARA 文件夹结构</strong>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">Projects / Areas / Resources / Archives 四个顶级文件夹</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="workflow-step" style="margin-bottom:0;">
+              <div class="workflow-num">2</div>
+              <div>
+                <strong style="font-size:14px;">每日笔记作为收件箱</strong>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">所有想法先记在每日笔记，定期整理归档到 PARA 对应位置</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="workflow-step" style="margin-bottom:0;">
+              <div class="workflow-num">3</div>
+              <div>
+                <strong style="font-size:14px;">用标签辅助过滤</strong>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">为笔记添加 #idea #reference #todo 等标签，方便跨文件夹检索</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="workflow-step" style="margin-bottom:0;">
+              <div class="workflow-num">4</div>
+              <div>
+                <strong style="font-size:14px;">建立笔记间的链接</strong>
+                <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">在整理时，主动为相关笔记添加 [[双向链接]]，逐渐形成知识网络</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow 2 -->
+      <div style="margin-bottom:40px;">
+        <h3 style="font-size:17px;font-weight:600;margin-bottom:16px;color:var(--blue);">工作流二：卡片盒笔记法（Zettelkasten）</h3>
+        <p style="color:var(--text-secondary);margin-bottom:16px;font-size:14px;">适合：深度思考、写作、学术研究</p>
+        <div class="install-steps">
+          <ol>
+            <li><strong>闪念笔记</strong> — 在阅读或思考时，用 QuickAdd 快速捕获想法到 Inbox。</li>
+            <li><strong>文献笔记</strong> — 对捕获的内容进行精简重写，用自己的话记录（而非复制粘贴）。</li>
+            <li><strong>永久笔记</strong> — 将文献笔记整理成独立的、自包含的知识卡片，每张卡片只讲一个概念。</li>
+            <li><strong>建立链接</strong> — 为永久笔记添加双向链接，连接相关概念，形成知识网络。</li>
+            <li><strong>从网络中提取</strong> — 当某个主题积累了足够多的卡片，将其整合成文章或输出。</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Workflow 3 -->
+      <div>
+        <h3 style="font-size:17px;font-weight:600;margin-bottom:16px;color:var(--green);">工作流三：项目看板管理</h3>
+        <p style="color:var(--text-secondary);margin-bottom:16px;font-size:14px;">适合：项目管理、任务跟踪、团队协作</p>
+        <div class="cards-grid">
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">安装 Kanban 插件</h4>
+            <p>创建 .kanban 文件，自动生成看板视图，支持拖拽卡片改变状态。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">配合 Tasks 插件</h4>
+            <p>在看板卡片中使用 Tasks 语法标记截止日期，用 Dataview 汇总所有项目的待办。</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size:14px;font-weight:600;margin-bottom:6px;">定期回顾</h4>
+            <p>每周用 Calendar 插件回顾本周每日笔记，更新看板状态，规划下周任务。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: FAQ -->
+    <section id="faq" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">常见问题</div>
+        <h2>新手常见问题</h2>
+        <p>收集了新手最常遇到的问题和解答。</p>
+      </div>
+
+      <div style="max-width:760px;margin:0 auto;">
+        <div class="faq-item">
+          <div class="faq-q">Q: Obsidian 是免费的吗？付费版有什么区别？</div>
+          <div class="faq-a">A: 基础功能完全免费，包括所有核心功能和社区插件。付费版（Obsidian Sync / Publish）提供官方同步和发布服务，但不是必须的。免费用户可以用 iCloud、Dropbox 或 Git 实现同步。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q: 我的笔记存在哪里？会不会丢失？</div>
+          <div class="faq-a">A: 笔记以纯文本 .md 文件存在你指定的本地文件夹中。只要文件夹本身不丢失，笔记就不会丢失。建议配合云盘（iCloud/Dropbox/OneDrive）或 Git 进行备份。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q: 手机和电脑如何同步笔记？</div>
+          <div class="faq-a">A: 将 Vault 放在 iCloud Drive 或 Dropbox 文件夹中，手机和电脑安装对应 App 即可自动同步。安卓用户可以用 FolderSync 配合云盘实现同步。也可以购买 Obsidian Sync（官方同步服务）。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q: 装太多插件会不会让 Obsidian 变慢？</div>
+          <div class="faq-a">A: 一般不会。Obsidian 性能瓶颈主要在于笔记数量（超过 1 万条可能有延迟）。建议只启用真正需要的插件，不需要的及时禁用。可以在"设置 → 第三方插件"中统一管理。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q: 如何迁移其他笔记软件的数据到 Obsidian？</div>
+          <div class="faq-a">A: Notion 用户可以用 Notion2Obsidian 工具批量转换；印象笔记用户可以用 Yarle 转换；有道云笔记可以导出 Markdown 后直接放入 Vault。大多数笔记软件都支持导出 Markdown 或 HTML，转换后放入 Vault 即可。</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Q: 新手应该先学什么？有没有学习顺序建议？</div>
+          <div class="faq-a">A: 建议学习顺序：① 熟悉界面和基本操作 → ② 掌握 Markdown 基础语法 → ③ 学会内部链接 → ④ 开启每日笔记工作流 → ⑤ 安装 2-3 个必备插件 → ⑥ 逐步探索更多功能。不要一次装太多插件，先打好基础。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Resources -->
+    <section id="resources" class="anchor-offset section">
+      <div class="section-header">
+        <div class="tag">扩展资源</div>
+        <h2>推荐学习资源</h2>
+        <p>以下资源可以帮助你进一步深入学习 Obsidian。</p>
+      </div>
+      <div class="cards-grid">
+        <div class="resource-card">
+          <div class="resource-icon" style="background:var(--obsidian-purple-light);color:var(--obsidian-purple);">📖</div>
+          <div class="resource-body">
+            <h4>Obsidian 官方帮助文档</h4>
+            <p>最权威的官方文档，包含所有功能的详细说明。</p>
+            <a href="https://help.obsidian.md" target="_blank">help.obsidian.md →</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon" style="background:var(--green-bg);color:var(--green);">🐱</div>
+          <div class="resource-body">
+            <h4>Obsidian 中文社区（论坛）</h4>
+            <p>中文用户最活跃的社区，有大量教程分享和插件推荐。</p>
+            <a href="https://forum-zh.obsidian.md" target="_blank">forum-zh.obsidian.md →</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon" style="background:var(--blue-bg);color:var(--blue);">📺</div>
+          <div class="resource-body">
+            <h4>Obsidian 官方 YouTube 频道</h4>
+            <p>英文视频教程，官方出品，涵盖从入门到进阶的所有内容。</p>
+            <a href="https://www.youtube.com/@ObsidianMD" target="_blank">youtube.com/@ObsidianMD →</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon" style="background:var(--amber-bg);color:var(--amber);">🏠</div>
+          <div class="resource-body">
+            <h4>Obsidian 中文教程站</h4>
+            <p>由中文社区维护的教程网站，内容全面，适合国内用户。</p>
+            <a href="https://publish.obsidian.md/help-zh" target="_blank">publish.obsidian.md/help-zh →</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon" style="background:#FCEBEB;color:#A32D2D;">💬</div>
+          <div class="resource-body">
+            <h4>r/ObsidianMD（Reddit）</h4>
+            <p>全球最大的 Obsidian 讨论社区，可发现最新插件和工作流分享。</p>
+            <a href="https://www.reddit.com/r/ObsidianMD/" target="_blank">reddit.com/r/ObsidianMD →</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon" style="background:#EDE9FE;color:#7C5CFC;">📚</div>
+          <div class="resource-body">
+            <h4>Obsidian Hub（社区插件目录）</h4>
+            <p>社区维护的插件、主题和资源汇总，是发现好插件的最佳去处。</p>
+            <a href="https://obsidianhub.pub" target="_blank">obsidianhub.pub →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p style="margin-bottom:8px;font-size:14px;font-weight:500;color:var(--text);">Obsidian 新手完全指南</strong> · 2025 版</p>
+  <p>本教程由 AI 生成，内容仅供参考。Obsidian 是 Obsidian.md 的商标。<br>
+  如有问题，欢迎访问 <a href="https://obsidian.md" target="_blank" style="color:var(--obsidian-purple);">obsidian.md</a> 获取官方支持。</p>
+</footer>
+
+</body>
+</html>
